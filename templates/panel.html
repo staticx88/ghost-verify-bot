@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GHOST CORE CONTROL PANEL</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js"></script>
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <!-- VanillaTilt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+
+  <style>
+    /* 1) Fondo animado mejorado con múltiples capas */
+    @keyframes gradientBG {
+      0% { background-position: 0% 50% }
+      50% { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+    @keyframes wave {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(25%) translateY(10px); }
+      50% { transform: translateX(50%) translateY(0); }
+      75% { transform: translateX(75%) translateY(-10px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.15); }
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes slide {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+    
+    #bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: #000000;
+      overflow: hidden;
+    }
+    
+    /* Capa base con gradiente animado más visible */
+    #bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, 
+        #000000 0%, 
+        #2d0000 20%, 
+        #4d0000 40%, 
+        #6b0000 50%,
+        #4d0000 60%,
+        #2d0000 80%, 
+        #000000 100%);
+      background-size: 300% 300%;
+      animation: gradientBG 12s ease infinite;
+    }
+    
+    /* Capa de ondas animadas más visibles */
+    #bg::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.4) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(139, 0, 0, 0.5) 0%, transparent 60%),
+        radial-gradient(circle at 40% 20%, rgba(220, 38, 38, 0.3) 0%, transparent 60%),
+        radial-gradient(circle at 60% 70%, rgba(185, 28, 28, 0.35) 0%, transparent 60%);
+      animation: wave 18s ease-in-out infinite;
+    }
+    
+    /* Efectos de brillo rotativos más visibles */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .glow-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.8), rgba(139, 0, 0, 0.4), transparent);
+      top: -150px; left: -150px;
+      animation: pulse-glow 6s ease-in-out infinite, rotate 18s linear infinite;
+    }
+    .glow-orb-2 {
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(185, 28, 28, 0.7), rgba(127, 29, 29, 0.4), transparent);
+      bottom: -100px; right: -100px;
+      animation: pulse-glow 8s ease-in-out infinite, rotate 22s linear infinite reverse;
+    }
+    .glow-orb-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(220, 38, 38, 0.6), rgba(153, 27, 27, 0.3), transparent);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse-glow 10s ease-in-out infinite, rotate 25s linear infinite;
+    }
+    
+    #particles-js {
+      position: absolute; inset: 0; z-index: 1;
+    }
+    
+    .neon-bar {
+      position: absolute; width: 200%; height: 2px;
+      background: linear-gradient(to right,
+        transparent,
+        #dc2626,
+        #800000,
+        transparent
+      );
+      filter: blur(4px); opacity: 0.3; animation: slide 3s linear infinite; z-index: 2;
+    }
+    .neon-bar-top { top: 20%; }
+    .neon-bar-bottom { bottom: 20%; }
+
+    /* 2) Contenido encima */
+    #content {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; height: 100%;
+    }
+
+    /* tarjetas y cajas */
+    .card {
+      position: relative; z-index: 20;
+      background: rgba(30,0,0,0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid #dc2626;
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(220,38,38,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 30px rgba(220,38,38,0.7);
+    }
+
+    /* Scrollbar personalizado - Chrome, Edge, Safari */
+    main::-webkit-scrollbar {
+      width: 10px;
+    }
+    main::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+    }
+    main::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #dc2626, #991b1b);
+      border-radius: 10px;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 0 10px rgba(220, 38, 38, 0.5);
+    }
+    main::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+      box-shadow: 0 0 15px rgba(220, 38, 38, 0.8);
+    }
+
+    /* Scrollbar personalizado - Firefox */
+    main {
+      scrollbar-width: thin;
+      scrollbar-color: #dc2626 rgba(0, 0, 0, 0.3);
+    }
+
+    /* Mejoras generales del panel */
+    body {
+      overflow: hidden;
+    }
+    
+    #content {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    main {
+      scroll-behavior: smooth;
+      padding-right: 8px;
+    }
+
+    /* Mejorar el nav */
+    nav {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Mejorar inputs y botones */
+    input, button {
+      transition: all 0.3s ease;
+    }
+
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    }
+  </style>
+</head>
+<body class="h-full m-0 p-0">
+
+  <!-- Fondo animado (detrás) -->
+  <div id="bg">
+    <!-- Efectos de brillo animados -->
+    <div class="glow-orb glow-orb-1"></div>
+    <div class="glow-orb glow-orb-2"></div>
+    <div class="glow-orb glow-orb-3"></div>
+    <div id="particles-js"></div>
+    <div class="neon-bar neon-bar-top"></div>
+    <div class="neon-bar neon-bar-bottom"></div>
+  </div>
+
+  <!-- Contenido (encima) -->
+  <div id="content">
+
+    <!-- NAV -->
+    <nav class="fixed top-0 w-full bg-black/70 backdrop-blur-xl border-b border-red-600
+                shadow-lg py-4 z-20">
+      <div class="max-w-7xl mx-auto flex items-center justify-between px-6">
+        <div class="flex items-center space-x-4">
+          <img src="__LOGO_URL__" alt="Logo" class="h-8 w-8 rounded-full animate-pulse"/>
+          <span class="text-white text-2xl font-bold">GHOST CORE PANEL</span>
+        </div>
+        <div class="space-x-4">
+          <a href="/"       class="text-gray-300 hover:text-white transition">Inicio</a>
+          <a href="/panel"  class="text-white font-semibold">Panel</a>
+          <a href="/logout" class="text-gray-300 hover:text-white transition">Salir</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="pt-24 px-6 pb-12 flex-1 overflow-y-auto max-w-7xl mx-auto w-full custom-scrollbar">
+
+      <!-- Título -->
+      <h1 id="panel-title" class="text-4xl font-extrabold text-red-500 mb-8">
+        Verified Panel
+      </h1>
+
+      <!-- Ajustes de Verificación -->
+      <div id="settings-placeholder" class="mb-12">
+        <div class="card p-6 space-y-4">
+          <h2 class="text-2xl font-bold text-white mb-4">Verification Settings</h2>
+          <label class="flex items-center space-x-2 text-white">
+            <input type="checkbox" name="allow_multi" checked
+                   class="h-5 w-5 form-checkbox text-red-600"/>
+            <span>Allow multiple accounts (same IP)</span>
+          </label>
+          <label class="flex items-center space-x-2 text-white">
+            <input type="checkbox" name="allow_vpn" checked
+                   class="h-5 w-5 form-checkbox text-red-600"/>
+            <span>Allow VPN/Proxy</span>
+          </label>
+          <button onclick="saveSettings()"
+                  class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-xl transition">
+            Save settings
+          </button>
+        </div>
+      </div>
+
+      <!-- Migrar Usuarios -->
+      <div class="mb-12">
+        <div class="card p-6 space-y-4">
+          <h2 class="text-2xl font-bold text-white mb-4">Migrate Users</h2>
+          <form id="migrate-form" action="/migrate" method="post" class="space-y-4">
+            <div class="flex gap-2">
+              <input name="new_guild_id"  placeholder="Nuevo Guild ID" required
+                     class="flex-1 bg-black/40 border border-red-600 rounded-xl px-4 py-2 text-white focus:ring-2 focus:ring-red-600"/>
+              <input name="new_role_id"   placeholder="Nuevo Role ID" required
+                     class="flex-1 bg-black/40 border border-red-600 rounded-xl px-4 py-2 text-white focus:ring-2 focus:ring-red-600"/>
+            </div>
+            <button type="submit"
+                    class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-xl transition">
+              Migrar
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Búsqueda y Tarjetas de Usuarios -->
+      <div class="mb-8">
+        <input id="search" placeholder="🔍 Buscar por ID o Nombre..."
+               class="w-full bg-black/40 border border-red-600 rounded-xl px-4 py-3
+                      text-white placeholder-gray-400 focus:ring-2 focus:ring-red-600" />
+      </div>
+      <div id="cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        __CARDS__
+      </div>
+
+      <!-- Modal de detalle -->
+      <div id="detail-modal"
+           class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 hidden z-30">
+        <div class="bg-black/70 p-6 rounded-xl shadow-2xl border border-red-600
+                    max-w-md w-full text-white relative">
+          <button id="close-modal" class="absolute top-3 right-3 text-red-500 text-xl">✕</button>
+          <div id="detail-content"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-gray-400 py-4">
+      © 2025 ~ GHOST CORE SOFTWARE
+    </footer>
+  </div>
+
+  <script>
+    function saveSettings() {
+      const multi = document.querySelector('input[name="allow_multi"]').checked;
+      const vpn   = document.querySelector('input[name="allow_vpn"]').checked;
+      fetch('/save-settings', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ allow_multi: multi, allow_vpn: vpn })
+      }).then(res => {
+        alert(res.ok ? 'Ajustes guardados' : 'Error al guardar');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Particles.js mejorado
+      particlesJS('particles-js', {
+        particles: {
+          number: { 
+            value: 80,
+            density: { enable: true, value_area: 800 }
+          },
+          color: { 
+            value: ['#dc2626', '#991b1b', '#7f1d1d', '#ef4444']
+          },
+          shape: { 
+            type: 'circle',
+            stroke: { width: 0, color: '#000000' }
+          },
+          opacity: { 
+            value: 0.3,
+            random: true,
+            anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false }
+          },
+          size: { 
+            value: 4,
+            random: true,
+            anim: { enable: true, speed: 2, size_min: 0.5, sync: false }
+          },
+          line_linked: {
+            enable: true,
+            distance: 150,
+            color: '#dc2626',
+            opacity: 0.2,
+            width: 1
+          },
+          move: { 
+            enable: true, 
+            speed: 1.5,
+            direction: 'none',
+            random: true,
+            straight: false,
+            out_mode: 'out',
+            bounce: false,
+            attract: { enable: false, rotateX: 600, rotateY: 1200 }
+          }
+        },
+        interactivity: {
+          detect_on: 'canvas',
+          events: {
+            onhover: { enable: true, mode: 'repulse' },
+            onclick: { enable: true, mode: 'push' },
+            resize: true
+          },
+          modes: {
+            repulse: { distance: 150, duration: 0.4 },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+
+      // Tilt en tarjetas y cajas
+      VanillaTilt.init(document.querySelectorAll('.card'), {
+        max: 12, speed: 300
+      });
+
+      // GSAP animaciones
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.from('nav',                   { y: -50, opacity: 0, duration: 1, ease: 'power3.out' });
+      gsap.from('#panel-title',          { y: 30,  opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.3 });
+      gsap.from('#settings-placeholder', { x: -50, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.6 });
+      gsap.from('#migrate-form',         { x: -50, opacity: 0, duration: 0.8, ease: 'power3.out', delay: 0.9 });
+      gsap.from('#search',               { x: 50,  opacity: 0, duration: 0.8, ease: 'power3.out', delay: 1.2 });
+      gsap.from('.card:not(#settings-placeholder .card):not(#migrate-form ~ .card)', {
+        opacity: 0, y: 20, duration: 0.6,
+        ease: 'power3.out', stagger: 0.1, delay: 1.5
+      });
+
+      // Filtrar tarjetas
+      const cards = Array.from(document.querySelectorAll('#cards .card'));
+      document.getElementById('search').addEventListener('input', e => {
+        const term = e.target.value.toLowerCase();
+        cards.forEach(c => {
+          const id   = (c.dataset.userid   || '').toLowerCase();
+          const name = (c.dataset.username || '').toLowerCase();
+          c.style.display = id.includes(term) || name.includes(term) ? '' : 'none';
+        });
+      });
+
+      // Modal de detalle
+      cards.forEach(c => {
+        c.addEventListener('click', () => {
+          let data;
+          try { data = JSON.parse(c.dataset.details); }
+          catch { return; }
+          document.getElementById('detail-content').innerHTML = `
+            <h2 class="text-2xl font-bold mb-2">${data.username}</h2>
+            <p><strong>ID:</strong> ${data.user_id}</p>
+            <p><strong>IP:</strong> ${data.ip}</p>
+            <p><strong>Creado:</strong> ${data.created_at}</p>
+            <p><strong>Ubicación:</strong> ${data.city}, ${data.region}, ${data.country}</p>
+            <p><strong>ISP:</strong> ${data.isp}</p>
+            <p><strong>VPN:</strong> ${data.vpn ? 'Sí' : 'No'}</p>
+            <p><strong>Device:</strong> ${data.browser} / ${data.os}</p>
+            <p><strong>Email:</strong> ${data.email} (${data.email_verified ? 'Verificado' : 'No'})</p>
+            <p><strong>2FA:</strong> ${data.mfa_enabled ? 'Enabled' : 'Disabled'}</p>
+          `;
+          document.getElementById('detail-modal').classList.remove('hidden');
+        });
+      });
+      document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('detail-modal').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

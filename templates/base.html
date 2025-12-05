@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>__TITLE__</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes gradientBG {
+      0% { background-position: 0% 50% }
+      50% { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+    body {
+      background: linear-gradient(270deg,#0f0f0f,#8b0000,#0f0f0f);
+      background-size: 600% 600%;
+      animation: gradientBG 15s ease infinite;
+    }
+  </style>
+</head>
+<body class="h-screen flex items-center justify-center">
+  <div class="max-w-md w-full p-8 bg-black/50 backdrop-blur-lg rounded-2xl
+              shadow-2xl border border-red-600 text-center">
+    <h1 class="text-3xl font-extrabold text-red-500 mb-4">__ICON__ __TITLE__</h1>
+    <div class="text-red-300 mb-6 text-left">__MESSAGE__</div>
+    <a href="/"
+       class="inline-block px-6 py-3 font-semibold text-black rounded-xl
+              bg-red-500 hover:bg-red-600 transition duration-200
+              shadow-lg hover:shadow-xl">
+      Volver
+    </a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ghost Core Control Panel - Migration Results</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP (opcional) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js"></script>
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <!-- VanillaTilt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+
+  <style>
+    /* 1) Fondo animado negro→rojo oscuro */
+    @keyframes gradientBG {
+      0%   { background-position: 0% 50% }
+      50%  { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+    #bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: linear-gradient(270deg, #0f0f0f, #330000, #0f0f0f);
+      background-size: 600% 600%;
+      animation: gradientBG 20s ease infinite;
+      overflow: hidden;
+    }
+    #particles-js {
+      position: absolute; inset: 0;
+    }
+    .neon-bar {
+      position: absolute; width: 200%; height: 2px;
+      background: linear-gradient(to right,
+        transparent,
+        #dc2626,
+        #800000,
+        transparent
+      );
+      filter: blur(4px); opacity: 0.3;
+      animation: slide 3s linear infinite; z-index:1;
+    }
+    .neon-bar-top { top: 20%; }
+    .neon-bar-bottom { bottom: 20%; }
+    @keyframes slide {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0); }
+    }
+
+    /* preserve original fade/slide animations */
+    @keyframes fadeIn    { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes slideUp   { from { transform: translateY(20px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+    .animate-fadeIn { animation: fadeIn 0.5s ease-out both; }
+    .animate-slideUp{ animation: slideUp 0.6s ease-out both; }
+
+    /* 2) Contenido encima */
+    #content {
+      position: relative; z-index: 10;
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* tarjetas y cajas (reutilizamos .card) */
+    .card {
+      position: relative; z-index: 20;
+      background: rgba(30,0,0,0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid #dc2626;
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(220,38,38,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 30px rgba(220,38,38,0.7);
+    }
+
+    /* tabla y texto */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 2px solid #b91c1c;
+      padding: 0.75rem;
+      color: #f8fafc;
+    }
+    th {
+      background: rgba(0,0,0,0.7);
+      font-weight: 600;
+    }
+    tbody tr:hover td {
+      background: rgba(220,38,38,0.1);
+    }
+  </style>
+</head>
+
+<body class="h-full m-0 p-0">
+
+  <!-- Fondo animado (detrás) -->
+  <div id="bg">
+    <div id="particles-js"></div>
+    <div class="neon-bar neon-bar-top"></div>
+    <div class="neon-bar neon-bar-bottom"></div>
+  </div>
+
+  <!-- Contenido (encima) -->
+  <div id="content">
+
+    <!-- NAV -->
+    <nav class="fixed top-0 w-full bg-black/70 backdrop-blur-xl border-b border-red-600
+                shadow-lg py-4 z-20">
+      <div class="max-w-7xl mx-auto flex items-center justify-between px-6">
+        <div class="flex items-center space-x-4">
+          <img src="__LOGO_URL__" alt="Logo" class="h-8 w-8 rounded-full animate-pulse"/>
+          <span class="text-white text-2xl font-bold">Mi Comunidad</span>
+        </div>
+        <div class="space-x-4">
+          <a href="/"       class="text-gray-300 hover:text-white transition">Inicio</a>
+          <a href="/panel"  class="text-gray-300 hover:text-white transition">Panel</a>
+          <a href="/logout" class="text-gray-300 hover:text-white transition">Salir</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <main class="pt-24 pb-12 px-6 flex-1 max-w-5xl mx-auto space-y-6">
+
+      <!-- Título -->
+      <h1 class="text-4xl font-extrabold text-red-500 text-center card p-4 animate-fadeIn">
+        Resultados de Migración
+      </h1>
+
+      <!-- Tabla de resultados -->
+      <div class="card overflow-x-auto p-4 animate-slideUp">
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left">User ID</th>
+              <th class="text-left">Username</th>
+              <th class="text-left">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            __ROWS__
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Volver al panel -->
+      <div class="text-center mt-6">
+        <a href="/panel"
+           class="inline-block card px-6 py-2 border border-red-600 text-red-400 hover:bg-red-600 hover:text-white transition">
+          ← Volver al panel
+        </a>
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center text-gray-400 py-4">
+      © 2025 ~ Ghost Core
+    </footer>
+  </div>
+
+  <!-- Scripts: Particles + Tilt (y GSAP si lo deseas) -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Particles.js
+      particlesJS('particles-js', {
+        particles: {
+          number: { value: 60 },
+          color:   { value: ['#dc2626','#800000'] },
+          shape:   { type: 'circle' },
+          opacity: { value: 0.2 },
+          size:    { value: 4 },
+          move:    { enable: true, speed: 1.2 }
+        },
+        interactivity: {
+          events: {
+            onhover: { enable: true, mode: 'repulse' },
+            onclick: { enable: true, mode: 'push' }
+          },
+          modes: { repulse: { distance: 120 }, push: { particles_nb: 3 } }
+        }
+      });
+
+      // VanillaTilt en .card
+      VanillaTilt.init(document.querySelectorAll('.card'), {
+        max: 12, speed: 300
+      });
+
+      // (Opcional) animaciones GSAP:
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.from('.animate-fadeIn', { opacity: 0, y: 20, duration: 0.8, ease: 'power3.out' });
+      gsap.from('.animate-slideUp', {
+        opacity: 0, y: 30, duration: 0.8,
+        ease: 'power3.out', stagger: 0.1, delay: 0.3
+      });
+    });
+  </script>
+</body>
+</html>

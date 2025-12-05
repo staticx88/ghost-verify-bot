@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ghost Core Verify</title>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/ScrollTrigger.min.js"></script>
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <!-- VanillaTilt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+  <style>
+    /* Fondo animado mejorado con múltiples capas */
+    @keyframes gradientBG {
+      0%   { background-position: 0% 50% }
+      50%  { background-position: 100% 50% }
+      100% { background-position: 0% 50% }
+    }
+    @keyframes wave {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(25%) translateY(10px); }
+      50% { transform: translateX(50%) translateY(0); }
+      75% { transform: translateX(75%) translateY(-10px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.15); }
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    body {
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #000000;
+      position: relative;
+      min-height: 100vh;
+    }
+    
+    /* Capa base con gradiente animado más visible */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, 
+        #000000 0%, 
+        #2d0000 20%, 
+        #4d0000 40%, 
+        #6b0000 50%,
+        #4d0000 60%,
+        #2d0000 80%, 
+        #000000 100%);
+      background-size: 300% 300%;
+      animation: gradientBG 12s ease infinite;
+      z-index: 0;
+    }
+    
+    /* Capa de ondas animadas más visibles */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.4) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(139, 0, 0, 0.5) 0%, transparent 60%),
+        radial-gradient(circle at 40% 20%, rgba(220, 38, 38, 0.3) 0%, transparent 60%),
+        radial-gradient(circle at 60% 70%, rgba(185, 28, 28, 0.35) 0%, transparent 60%);
+      animation: wave 18s ease-in-out infinite;
+      z-index: 0;
+    }
+    
+    /* Efectos de brillo rotativos más visibles */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .glow-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(17, 16, 16, 0.8), rgba(139, 0, 0, 0.4), transparent);
+      top: -150px; left: -150px;
+      animation: pulse-glow 6s ease-in-out infinite, rotate 18s linear infinite;
+    }
+    .glow-orb-2 {
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(24, 23, 23, 0.7), rgba(127, 29, 29, 0.4), transparent);
+      bottom: -100px; right: -100px;
+      animation: pulse-glow 8s ease-in-out infinite, rotate 22s linear infinite reverse;
+    }
+    .glow-orb-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(14, 13, 13, 0.6), rgba(153, 27, 27, 0.3), transparent);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse-glow 10s ease-in-out infinite, rotate 25s linear infinite;
+    }
+    
+    #particles-js {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%; z-index: 1;
+    }
+  </style>
+</head>
+
+<body class="h-full flex items-center justify-center relative text-white">
+  <!-- Efectos de brillo animados -->
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+  <div class="glow-orb glow-orb-3"></div>
+  
+  <!-- Partículas de fondo -->
+  <div id="particles-js"></div>
+
+  <!-- Tarjeta con tema negro-rojo -->
+  <section id="hero"
+           class="relative z-10 w-full max-w-md p-8 bg-[rgba(30,0,0,0.75)] backdrop-blur-md rounded-3xl border border-red-600 shadow-[0_0_20px_rgba(255,0,0,0.5)]"
+           data-tilt data-tilt-max="12" data-tilt-speed="300">
+
+    <!-- Destello rojo -->
+    <div class="absolute -top-16 -right-16 w-40 h-40 bg-gradient-to-tr from-red-500 to-red-800 rounded-full opacity-20 animate-pulse"></div>
+
+    <!-- Logo (ya sin opacity-0) -->
+    <img src="https://r2.fivemanage.com/rNuxARYnz7C0keGsVTuqt/logo.png"
+         alt="Logo del servidor"
+         class="mx-auto w-24 h-24 rounded-full border-4 border-red-600 mb-6"/>
+
+    <!-- Título -->
+    <h1 class="text-5xl font-extrabold mb-2 text-white opacity-0 drop-shadow-[0_0_10px_rgba(220,38,38,0.8)]">
+      <span class="bg-gradient-to-r from-white via-red-200 to-red-400 bg-clip-text text-transparent">
+        GHOST CORE VERIFY - Verify
+      </span>
+    </h1>
+
+    <!-- Subtítulo -->
+    <p class="text-red-300 italic mb-8 opacity-0">
+      Haz clic en <span class="font-semibold text-white">“Verify”</span>
+    </p>
+
+    <!-- Botón -->
+    <a id="verify-btn"
+       href="https://discord.com/api/oauth2/authorize?client_id=__CLIENT_ID__&redirect_uri=__ENCODED_REDIRECT__&response_type=code&scope=__ENCODED_SCOPE__"
+       class="relative inline-block px-10 py-4 font-bold text-lg rounded-lg
+              bg-gradient-to-r from-red-600 via-red-700 to-red-800
+              shadow-lg hover:shadow-[0_0_20px_rgba(255,0,0,0.8)]
+              transition-all duration-300 ease-out text-white opacity-0
+              border-2 border-red-500 hover:border-red-400
+              overflow-visible whitespace-nowrap">
+      <span class="relative z-10">Verify</span>
+    </a>
+  </section>
+
+  <!-- Inline JS: partículas, tilt y GSAP -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Partículas rojas mejoradas
+      particlesJS('particles-js', {
+        particles: {
+          number: { 
+            value: 80,
+            density: { enable: true, value_area: 800 }
+          },
+          color: { 
+            value: ['#dc2626', '#991b1b', '#7f1d1d', '#ef4444']
+          },
+          shape: { 
+            type: 'circle',
+            stroke: { width: 0, color: '#000000' }
+          },
+          opacity: { 
+            value: 0.3,
+            random: true,
+            anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false }
+          },
+          size: { 
+            value: 4,
+            random: true,
+            anim: { enable: true, speed: 2, size_min: 0.5, sync: false }
+          },
+          line_linked: {
+            enable: true,
+            distance: 150,
+            color: '#dc2626',
+            opacity: 0.2,
+            width: 1
+          },
+          move: { 
+            enable: true, 
+            speed: 1.5,
+            direction: 'none',
+            random: true,
+            straight: false,
+            out_mode: 'out',
+            bounce: false,
+            attract: { enable: false, rotateX: 600, rotateY: 1200 }
+          }
+        },
+        interactivity: {
+          detect_on: 'canvas',
+          events: {
+            onhover: { enable: true, mode: 'repulse' },
+            onclick: { enable: true, mode: 'push' },
+            resize: true
+          },
+          modes: {
+            repulse: { distance: 150, duration: 0.4 },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+
+      // Tilt 3D
+      VanillaTilt.init(document.querySelectorAll('[data-tilt]'));
+
+      // GSAP Animations
+      gsap.registerPlugin(ScrollTrigger);
+      const tl = gsap.timeline();
+      tl.from('#hero img', {
+        y: -60, opacity: 0, duration: 1.2, ease: 'back.out(1.7)'
+      })
+      .to('#hero img', {
+        opacity: 1, y: 0, duration: 0 // asegurar visibilidad
+      })
+      .to('#hero h1', {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out'
+      }, '-=0.6')
+      .to('#hero p', {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out'
+      }, '-=0.5')
+      .to('#verify-btn', {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out'
+      }, '-=0.5');
+
+      // Bucles sutiles
+      gsap.to('#hero img', {
+        scale: 1.05, duration: 1.5,
+        ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.5
+      });
+      gsap.to('#hero p', {
+        y: '+=8', duration: 2,
+        ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 2
+      });
+      gsap.to('#verify-btn', {
+        boxShadow: '0 0 20px rgba(255,0,0,0.7)',
+        duration: 0.8, repeat: -1, yoyo: true, ease: 'power1.inOut', repeatDelay: 1
+      });
+
+      // Hover botón
+      const btn = document.getElementById('verify-btn');
+      btn.addEventListener('mouseenter', () =>
+        gsap.to(btn, { scale: 1.05, duration: 0.3, ease: 'power1.out' })
+      );
+      btn.addEventListener('mouseleave', () =>
+        gsap.to(btn, { scale: 1, duration: 0.3, ease: 'power1.out' })
+      );
+    });
+  </script>
+</body>
+</html>

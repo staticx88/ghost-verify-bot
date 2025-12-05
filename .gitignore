@@ -1,0 +1,23 @@
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Database
+*.db
+verifications.db
+
+# VS Code
+.vscode/
+
+# Settings
+settings.json
+
+# OS
+.DS_Store
+Thumbs.db
